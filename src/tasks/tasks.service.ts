@@ -1,4 +1,4 @@
-import { Inject, Injectable } from '@nestjs/common';
+import { Inject, Injectable, NotFoundException } from '@nestjs/common';
 import { CreateTaskDto } from './dto/create-task.dto';
 import { UpdateTaskDto } from './dto/update-task.dto';
 import { Task } from './entities/task.entity';
@@ -11,22 +11,36 @@ export class TasksService {
   ) {}
 
   async findAll(): Promise<Task[]> {
-    return this.tasksRepository.findAll<Task>();
+    return await this.tasksRepository.findAll<Task>();
   }
 
   async create(createTaskDto: CreateTaskDto) {
-    return 'This action adds a new task';
+    return await this.tasksRepository.create({ ...createTaskDto });
   }
 
-  async findOne(id: number) {
-    return `This action returns a #${id} task`;
+  async findOne(id: number): Promise<Task | null> {
+    const data = await this.tasksRepository.findOne<Task>({
+      where: { id: id },
+    });
+    if (!data) {
+      throw new NotFoundException({message: "Task not found"});
+    }
+    return data;
   }
 
   async update(id: number, updateTaskDto: UpdateTaskDto) {
-    return `This action updates a #${id} task`;
+    await this.tasksRepository.update(updateTaskDto, { where: { id: id } });
+    return { message: 'Task updated successfully' };
   }
 
   async remove(id: number) {
-    return `This action removes a #${id} task`;
+    const data = await this.tasksRepository.findOne<Task>({
+      where: { id: id },
+    });
+    if (!data) {
+      throw new NotFoundException({ message: `Task id ${id} not found `});
+    }
+    await this.tasksRepository.destroy({ where: { id: id } });
+    return { message: `Task id ${id} deleted successfully`};
   }
 }
