@@ -12,6 +12,11 @@ export class TasksController {
     return this.tasksService.create(createTaskDto);
   }
 
+  @Patch("/:id/status")
+  updateStatus(@Param("id") id:string, @Body() status:UpdateTaskDto){
+    return this.tasksService.updateStatus(+id,status )
+  }
+
   @Get()
   findAll() {
     return this.tasksService.findAll();
